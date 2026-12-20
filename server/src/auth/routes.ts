@@ -5,6 +5,7 @@ import { googleAuth } from '@hono/oauth-providers/google'
 import type { AppEnv } from '../env'
 import { clearSession, issueSession } from './session'
 import { isAllowed } from './allowlist'
+import { hasPaidAccess } from '../billing/access'
 import { verifyPassword } from './password'
 import { recordAccess } from '../db/access'
 import {
@@ -81,7 +82,9 @@ auth.get('/callback', async (c) => {
     await log(profile.email, 'failed')
     return c.redirect(`${c.env.APP_ORIGIN}/?auth_error=unverified`)
   }
-  if (!(await isAllowed(c.env.DB, profile.email))) {
+  // 許可リストか、billing-hub の台帳の権利（Q-34）のどちらかがあれば通す。
+  // Google が確認済みとしたアドレスだけを billing-hub に渡す（上の verified_email の判定を通った後）
+  if (!(await isAllowed(c.env.DB, profile.email)) && !(await hasPaidAccess(c.env, profile.email))) {
     await log(profile.email, 'denied')
     return c.redirect(`${c.env.APP_ORIGIN}/?auth_error=not_allowed`)
   }
