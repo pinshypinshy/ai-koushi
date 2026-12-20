@@ -36,6 +36,12 @@
     }
   ],
 
+  // §4.6 支払いによる利用許可（Q-34）。billing-hub の名前つきの入口 BillingApi を呼ぶ。
+  // props.app はこのアプリの名前空間（ai-koushi:）を決め、他のアプリの権利は調べられない
+  "services": [
+    { "binding": "BILLING", "service": "billing-hub", "entrypoint": "BillingApi", "props": { "app": "ai-koushi" } }
+  ],
+
   "d1_databases": [
     {
       "binding": "DB",
